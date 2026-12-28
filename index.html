@@ -68,7 +68,7 @@
         <button class="poble-nav-btn" data-tab="como-se-ha-hecho">Cómo se ha hecho</button>
         <button class="poble-nav-btn" data-tab="avances">Avances</button>
         <button class="poble-nav-btn" data-tab="colabora">Colabora</button>
-        <button class="poble-nav-btn btn-highlight" data-tab="fototeca">Fototeca (440+)</button>
+        <button class="poble-nav-btn btn-highlight" data-tab="fototeca">Fototeca (440)</button>
       </nav>
 
       <!-- Search Input with live filter -->
@@ -234,9 +234,9 @@
           <button class="time-play-btn" id="visor-hora-pasar" title="Ver pasar el día continuamente">▶</button>
         </div>
 
-        <button class="dock-btn" id="open-fototeca-btn" title="Explorar el archivo fotográfico completo con 440+ fotos">
+        <button class="dock-btn" id="open-fototeca-btn" title="Explorar el archivo fotográfico completo con 440 fotos">
           <span>📷</span>
-          <span>Fototeca (440+)</span>
+          <span>Fototeca (440)</span>
         </button>
 
         <button class="dock-btn" id="visor-pantalla-completa" title="Pantalla completa">
@@ -697,13 +697,13 @@
     </div>
   </div>
 
-  <!-- 7. FOTOTECA MODAL (440+ FOTOS) -->
+  <!-- 7. FOTOTECA MODAL (440 FOTOS) -->
   <div class="poble-modal-backdrop" id="modal-fototeca">
     <div class="poble-modal-dialog" style="max-width: 90vw;">
       <div class="poble-modal-header">
         <div>
           <span class="modal-pre-title">Archivo Histórico Municipal</span>
-          <h2 class="modal-main-title">Colección Fotográfica de Mequinenza (440+ fotos)</h2>
+          <h2 class="modal-main-title">Colección Fotográfica de Mequinenza (440 fotos)</h2>
         </div>
         <button class="modal-close-btn" data-close="modal-fototeca">✕</button>
       </div>
@@ -713,6 +713,8 @@
 
         <!-- Photos Grid -->
         <div class="fototeca-grid" id="fototeca-photos-grid"></div>
+        <p id="fototeca-count" aria-live="polite" style="text-align:center;margin:14px 0;color:var(--text-muted)"></p>
+        <button type="button" class="btn-primary-action" id="fototeca-more" style="display:block;margin:12px auto" hidden>Mostrar más fotos</button>
       </div>
     </div>
   </div>
@@ -866,7 +868,7 @@
         });
       }
 
-      // 8. Inicialización de la Fototeca (440+ fotos)
+      // 8. Inicialización de la Fototeca (440 fotos)
       const catBar = document.getElementById('fototeca-categories-bar');
       const photoGrid = document.getElementById('fototeca-photos-grid');
 
@@ -879,12 +881,18 @@
           </button>
         `).join('');
 
-        function renderPhotos(categoryId = 'all') {
+        let activeCategory = 'all';
+        let visibleCount = 80;
+        const moreButton = document.getElementById('fototeca-more');
+        const countLabel = document.getElementById('fototeca-count');
+        function renderPhotos(categoryId = 'all', append = false) {
+          if (!append || activeCategory !== categoryId) visibleCount = 80;
+          activeCategory = categoryId;
           const list = (categoryId === 'all') 
             ? GALLERY_PHOTOS 
             : GALLERY_PHOTOS.filter(p => p.category === categoryId);
 
-          photoGrid.innerHTML = list.slice(0, 80).map(p => `
+          photoGrid.innerHTML = list.slice(0, visibleCount).map(p => `
             <div class="fototeca-card" data-src="${p.src}" data-title="${p.title}" data-caption="${p.caption}">
               <img src="${p.src}" alt="${p.title}" loading="lazy">
               <div class="fototeca-card-info">
@@ -893,6 +901,9 @@
             </div>
           `).join('');
 
+          if (countLabel) countLabel.textContent = `Mostrando ${Math.min(visibleCount, list.length)} de ${list.length} fotos`;
+          if (moreButton) { moreButton.hidden = visibleCount >= list.length; moreButton.style.display = moreButton.hidden ? 'none' : 'block'; }
+
           photoGrid.querySelectorAll('.fototeca-card').forEach(card => {
             card.addEventListener('click', () => {
               viewer.openLightbox(card.dataset.src, card.dataset.title, card.dataset.caption);
@@ -900,6 +911,7 @@
           });
         }
 
+        moreButton?.addEventListener('click', () => { visibleCount += 80; renderPhotos(activeCategory, true); });
         renderPhotos('all');
 
         catBar.querySelectorAll('.fototeca-cat-btn').forEach(btn => {

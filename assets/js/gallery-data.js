@@ -1,10 +1,10 @@
 /**
  * Mequinenza 3D · Historical Photo Archive Database
- * 491+ authentic historical photos from the official archive of Mequinenza & Wikimedia Commons
+ * Historical photographs catalogued from the archive from the official archive of Mequinenza & Wikimedia Commons
  */
 
 export const GALLERY_CATEGORIES = [
-  { id: 'all', name: 'Todas las fotos', icon: '📷', count: 442 },
+  { id: 'all', name: 'Todas las fotos', icon: '📷', count: 440 },
   { id: 'castillo', name: 'Castillo medieval', icon: '🏰', count: 12 },
   { id: 'pueblo', name: 'Poble Vell (Ruinas)', icon: '🏚', count: 99 },
   { id: 'vistas', name: 'Vistas panorámicas', icon: '🌄', count: 67 },
@@ -15,7 +15,10 @@ export const GALLERY_CATEGORIES = [
   { id: 'mequinensans', name: 'Vecinos de Mequinenza', icon: '👥', count: 62 },
   { id: 'festes', name: 'Fiestas y Tradiciones', icon: '🎉', count: 49 },
   { id: 'ajuntament', name: 'Casa consistorial', icon: '🏛', count: 14 },
-  { id: 'elements', name: 'Patrimonio y detalles', icon: '🏺', count: 30 }
+  { id: 'elements', name: 'Patrimonio y detalles', icon: '🏺', count: 30 },
+  { id: 'competicions', name: 'Competiciones', icon: '🏅', count: 22 },
+  { id: 'campfutbol', name: 'Campo de fútbol', icon: '⚽', count: 5 },
+  { id: 'moments', name: 'Momentos', icon: '📷', count: 6 }
 ];
 
 export const GALLERY_PHOTOS = [];
@@ -95,3 +98,13 @@ addCategory('ajuntament', 'Casa de la Vila / Ayuntamiento', 'ajuntament', 'ajunt
 
 // 11. Elementos singulares (30 fotos)
 addCategory('elements', 'Elemento Patrimonial', 'elements', 'elements', 30);
+
+// 12–14. Colecciones existentes que aún no se incluían en la fototeca.
+addCategory('competicions', 'Competiciones', 'competicions', 'competicions', 22);
+addCategory('campfutbol', 'Campo de fútbol', 'campfutbol', 'campfutbol', 5);
+addCategory('moments', 'Momentos', 'moments', 'moments', 6);
+
+// Derive counters from the catalogue, never from duplicated hard-coded totals.
+for (const category of GALLERY_CATEGORIES) {
+  category.count = category.id === 'all' ? GALLERY_PHOTOS.length : GALLERY_PHOTOS.filter(photo => photo.category === category.id).length;
+}
