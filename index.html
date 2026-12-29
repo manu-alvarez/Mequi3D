@@ -904,6 +904,9 @@
           if (countLabel) countLabel.textContent = `Mostrando ${Math.min(visibleCount, list.length)} de ${list.length} fotos`;
           if (moreButton) { moreButton.hidden = visibleCount >= list.length; moreButton.style.display = moreButton.hidden ? 'none' : 'block'; }
 
+          photoGrid.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{
+            img.classList.add('photo-unavailable');img.alt='Imagen no disponible · '+img.alt;
+          },{once:true}));
           photoGrid.querySelectorAll('.fototeca-card').forEach(card => {
             card.addEventListener('click', () => {
               viewer.openLightbox(card.dataset.src, card.dataset.title, card.dataset.caption);

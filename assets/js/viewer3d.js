@@ -582,7 +582,11 @@ export class MequinenzaViewer {
     this.tourActive = false;
     this.tourStepIndex = 0;
 
-    this.init();
+    this.photoOnly = false;
+    this.init().catch(error => {
+      console.warn('Visor 3D no disponible; activando fototeca.',error);
+      this.enablePhotoFallback();
+    });
   }
 
   /* ========================================================================
@@ -611,6 +615,25 @@ export class MequinenzaViewer {
     this.createHistoricLlauts();
     this.createStreetPavements();
     this.createStreetWaypoints();
+  }
+
+  enablePhotoFallback() {
+    this.photoOnly=true;
+    if(this.renderer){this.renderer.dispose();this.renderer=null;}
+    const section=document.createElement('section');
+    section.className='photo-fallback';
+    const title=document.createElement('h2'); title.textContent='Explora el Poble Vell a través de su memoria';
+    const desc=document.createElement('p'); desc.textContent='El navegador no puede mostrar WebGL. Puedes explorar fotografías y fichas históricas aquí, sin la reconstrucción en 3D.';
+    const btn=document.createElement('button');btn.className='btn-primary-action';btn.textContent='Abrir fototeca histórica';btn.onclick=()=>document.getElementById('modal-fototeca')?.classList.add('active');
+    section.append(title,desc,btn);
+    this.container.replaceChildren(section);
+    const disableIds=['visor-nombres-alternar','visor-miradores-alternar','visor-hora','visor-hora-pasar','btn-view-aerial','btn-view-street','btn-view-blend','btn-view-memoria','start-guided-tour-btn','visor-pantalla-completa'];
+    for(const id of disableIds){const el=document.getElementById(id);if(el){el.disabled=true;el.title='Requiere WebGL';}}
+    document.querySelectorAll('.mode-toggle-btn').forEach(el=>{el.disabled=true;el.title='Requiere WebGL';});
+    document.querySelectorAll('.nav-item-btn').forEach(el=>el.addEventListener('click',()=>this.selectLandmark(el.dataset.place)));
+    document.getElementById('dossier-close-btn')?.addEventListener('click',()=>document.getElementById('historical-dossier-card')?.classList.remove('visible'));
+    const lb=document.getElementById('global-photo-lightbox');lb?.addEventListener('click',e=>{if(e.target===lb||e.target.closest('button')||e.target.id==='lightbox-img') this.closeLightbox();});
+    window.addEventListener('keydown',e=>{if(e.key==='Escape'){this.closeLightbox();document.querySelectorAll('.poble-modal-backdrop').forEach(m=>m.classList.remove('active'));}});
   }
 
   setupScene() {
@@ -1817,6 +1840,11 @@ export class MequinenzaViewer {
       btn.classList.toggle('active', btn.dataset.place === id);
     });
 
+    if(this.photoOnly){
+      this.updateDossierCard(landmark);
+      for(const id of ['dossier-photo-blend-btn','dossier-street-view-btn']){const el=document.getElementById(id);if(el)el.style.display='none';}
+      return;
+    }
     // Decidir posición de cámara y FOV según el modo de perspectiva activo
     let camPos = landmark.camPos;
     let targetPos = landmark.targetPos;
@@ -2152,6 +2180,7 @@ export class MequinenzaViewer {
      RECORRIDO GUIADO ("De la Plaça d'Armes a Lo Muro")
      ======================================================================== */
   startTour() {
+    if(this.photoOnly){document.getElementById('modal-fototeca')?.classList.add('active');return;}
     this.tourActive = true;
     this.tourStepIndex = 0;
     const hud = document.getElementById('tour-hud-banner');
@@ -2395,6 +2424,7 @@ export class MequinenzaViewer {
      ANIMATION LOOP
      ======================================================================== */
   animate() {
+    if(this.photoOnly)return;
     requestAnimationFrame(() => this.animate());
 
     // Animación suave de cámara

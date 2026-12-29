@@ -853,6 +853,9 @@
             </div>
           `).join('');
 
+          photoGrid.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{
+            img.classList.add('photo-unavailable');img.alt='Imagen no disponible · '+img.alt;
+          },{once:true}));
           photoGrid.querySelectorAll('.fototeca-card').forEach(card => {
             card.addEventListener('click', () => {
               viewer.openLightbox(card.dataset.src, card.dataset.title, card.dataset.caption);

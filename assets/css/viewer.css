@@ -3415,3 +3415,10 @@ html, body {
 
 
 
+
+/* Photo-first fallback, no GPU required */
+.photo-fallback{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:clamp(20px,7vw,100px);background:linear-gradient(180deg,rgba(8,19,28,.58),rgba(8,19,28,.85)),url('../mequinenza_aerea_panoramica.jpg') center/cover;color:#fff}
+.photo-fallback h2{color:#e8bc72;font-size:clamp(1.6rem,4vw,3rem);max-width:22ch;margin:0 0 1rem}
+.photo-fallback p{max-width:52ch;margin:0 0 1.4rem;line-height:1.55}
+.photo-fallback button{pointer-events:auto}
+.fototeca-card img.photo-unavailable{object-fit:contain;background:#18242e}
